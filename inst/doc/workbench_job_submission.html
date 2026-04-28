@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+
+
+<title>Workbench Job Submission</title>
+
+<script>// Pandoc 2.9 adds attributes on both header and div. We remove the former (to
+// be compatible with the behavior of Pandoc < 2.8).
+document.addEventListener('DOMContentLoaded', function(e) {
+  var hs = document.querySelectorAll("div.section[class*='level'] > :first-child");
+  var i, h, a;
+  for (i = 0; i < hs.length; i++) {
+    h = hs[i];
+    if (!/^h[1-6]$/i.test(h.tagName)) continue;  // it should be a header h1-h6
+    a = h.attributes;
+    while (a.length > 0) h.removeAttribute(a[0].name);
+  }
+});
+</script>
+
+<style type="text/css">
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+span.underline{text-decoration: underline;}
+div.column{display: inline-block; vertical-align: top; width: 50%;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+</style>
+
+
+
+<style type="text/css">
+code {
+white-space: pre;
+}
+.sourceCode {
+overflow: visible;
+}
+</style>
+<style type="text/css" data-origin="pandoc">
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } 
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.at { color: #7d9029; } 
+code span.bn { color: #40a070; } 
+code span.bu { color: #008000; } 
+code span.cf { color: #007020; font-weight: bold; } 
+code span.ch { color: #4070a0; } 
+code span.cn { color: #880000; } 
+code span.co { color: #60a0b0; font-style: italic; } 
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.do { color: #ba2121; font-style: italic; } 
+code span.dt { color: #902000; } 
+code span.dv { color: #40a070; } 
+code span.er { color: #ff0000; font-weight: bold; } 
+code span.ex { } 
+code span.fl { color: #40a070; } 
+code span.fu { color: #06287e; } 
+code span.im { color: #008000; font-weight: bold; } 
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.kw { color: #007020; font-weight: bold; } 
+code span.op { color: #666666; } 
+code span.ot { color: #007020; } 
+code span.pp { color: #bc7a00; } 
+code span.sc { color: #4070a0; } 
+code span.ss { color: #bb6688; } 
+code span.st { color: #4070a0; } 
+code span.va { color: #19177c; } 
+code span.vs { color: #4070a0; } 
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } 
+</style>
+<script>
+// apply pandoc div.sourceCode style to pre.sourceCode instead
+(function() {
+  var sheets = document.styleSheets;
+  for (var i = 0; i < sheets.length; i++) {
+    if (sheets[i].ownerNode.dataset["origin"] !== "pandoc") continue;
+    try { var rules = sheets[i].cssRules; } catch (e) { continue; }
+    var j = 0;
+    while (j < rules.length) {
+      var rule = rules[j];
+      // check if there is a div.sourceCode rule
+      if (rule.type !== rule.STYLE_RULE || rule.selectorText !== "div.sourceCode") {
+        j++;
+        continue;
+      }
+      var style = rule.style.cssText;
+      // check if color or background-color is set
+      if (rule.style.color === '' && rule.style.backgroundColor === '') {
+        j++;
+        continue;
+      }
+      // replace div.sourceCode by a pre.sourceCode rule
+      sheets[i].deleteRule(j);
+      sheets[i].insertRule('pre.sourceCode{' + style + '}', j);
+    }
+  }
+})();
+</script>
+
+
+
+
+<style type="text/css">body {
+background-color: #fff;
+margin: 1em auto;
+max-width: 700px;
+overflow: visible;
+padding-left: 2em;
+padding-right: 2em;
+font-family: "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+font-size: 14px;
+line-height: 1.35;
+}
+#TOC {
+clear: both;
+margin: 0 0 10px 10px;
+padding: 4px;
+width: 400px;
+border: 1px solid #CCCCCC;
+border-radius: 5px;
+background-color: #f6f6f6;
+font-size: 13px;
+line-height: 1.3;
+}
+#TOC .toctitle {
+font-weight: bold;
+font-size: 15px;
+margin-left: 5px;
+}
+#TOC ul {
+padding-left: 40px;
+margin-left: -1.5em;
+margin-top: 5px;
+margin-bottom: 5px;
+}
+#TOC ul ul {
+margin-left: -2em;
+}
+#TOC li {
+line-height: 16px;
+}
+table {
+margin: 1em auto;
+border-width: 1px;
+border-color: #DDDDDD;
+border-style: outset;
+border-collapse: collapse;
+}
+table th {
+border-width: 2px;
+padding: 5px;
+border-style: inset;
+}
+table td {
+border-width: 1px;
+border-style: inset;
+line-height: 18px;
+padding: 5px 5px;
+}
+table, table th, table td {
+border-left-style: none;
+border-right-style: none;
+}
+table thead, table tr.even {
+background-color: #f7f7f7;
+}
+p {
+margin: 0.5em 0;
+}
+blockquote {
+background-color: #f6f6f6;
+padding: 0.25em 0.75em;
+}
+hr {
+border-style: solid;
+border: none;
+border-top: 1px solid #777;
+margin: 28px 0;
+}
+dl {
+margin-left: 0;
+}
+dl dd {
+margin-bottom: 13px;
+margin-left: 13px;
+}
+dl dt {
+font-weight: bold;
+}
+ul {
+margin-top: 0;
+}
+ul li {
+list-style: circle outside;
+}
+ul ul {
+margin-bottom: 0;
+}
+pre, code {
+background-color: #f7f7f7;
+border-radius: 3px;
+color: #333;
+white-space: pre-wrap; 
+}
+pre {
+border-radius: 3px;
+margin: 5px 0px 10px 0px;
+padding: 10px;
+}
+pre:not([class]) {
+background-color: #f7f7f7;
+}
+code {
+font-family: Consolas, Monaco, 'Courier New', monospace;
+font-size: 85%;
+}
+p > code, li > code {
+padding: 2px 0px;
+}
+div.figure {
+text-align: center;
+}
+img {
+background-color: #FFFFFF;
+padding: 2px;
+border: 1px solid #DDDDDD;
+border-radius: 3px;
+border: 1px solid #CCCCCC;
+margin: 0 5px;
+}
+h1 {
+margin-top: 0;
+font-size: 35px;
+line-height: 40px;
+}
+h2 {
+border-bottom: 4px solid #f7f7f7;
+padding-top: 10px;
+padding-bottom: 2px;
+font-size: 145%;
+}
+h3 {
+border-bottom: 2px solid #f7f7f7;
+padding-top: 10px;
+font-size: 120%;
+}
+h4 {
+border-bottom: 1px solid #f7f7f7;
+margin-left: 8px;
+font-size: 105%;
+}
+h5, h6 {
+border-bottom: 1px solid #ccc;
+font-size: 105%;
+}
+a {
+color: #0033dd;
+text-decoration: none;
+}
+a:hover {
+color: #6666ff; }
+a:visited {
+color: #800080; }
+a:visited:hover {
+color: #BB00BB; }
+a[href^="http:"] {
+text-decoration: underline; }
+a[href^="https:"] {
+text-decoration: underline; }
+
+code > span.kw { color: #555; font-weight: bold; } 
+code > span.dt { color: #902000; } 
+code > span.dv { color: #40a070; } 
+code > span.bn { color: #d14; } 
+code > span.fl { color: #d14; } 
+code > span.ch { color: #d14; } 
+code > span.st { color: #d14; } 
+code > span.co { color: #888888; font-style: italic; } 
+code > span.ot { color: #007020; } 
+code > span.al { color: #ff0000; font-weight: bold; } 
+code > span.fu { color: #900; font-weight: bold; } 
+code > span.er { color: #a61717; background-color: #e3d2d2; } 
+</style>
+
+
+
+
+</head>
+
+<body>
+
+
+
+
+<h1 class="title toc-ignore">Workbench Job Submission</h1>
+
+
+
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="fu">library</span>(abba)</span></code></pre></div>
+<p>In support for Workbench, <strong>abba</strong> has several local
+submission functions to manage interface with local Workbench cluster.
+At a high level, these functions break down into three different
+categories:</p>
+<ul>
+<li>Submit a job</li>
+<li>Get job status</li>
+<li>Retrieve the log of the job</li>
+</ul>
+<p>Functions specifically for interfacing with Workbench follow the
+naming convention <code>abba_rslauncher_*_local</code>.</p>
+<div id="submit-a-job" class="section level2">
+<h2>Submit a Job</h2>
+<p>Job submission is handled by the function
+<code>abba_rslauncher_submit_job_local()</code>. This is the function
+used to submit a job for a regular execution. To submit program for
+execution via logrx, <code>abba_rslauncher_submit_logrx_job_local</code>
+can be used.</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a><span class="fu">abba_rslauncher_submit_job_local</span>(</span>
+<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a>  <span class="st">&quot;/home/mike.stackhouse/repos/abba/test_programs/test_program.R&quot;</span>,</span>
+<span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a>  <span class="at">log_path =</span> <span class="st">&quot;/home/mike.stackhouse/test_logs&quot;</span></span>
+<span id="cb2-4"><a href="#cb2-4" tabindex="-1"></a>  )</span>
+<span id="cb2-5"><a href="#cb2-5" tabindex="-1"></a><span class="co"># [1] &quot;TG9jYWw6bU9YcFMzeEZacVFaa1lLc2pRak1LZz09&quot;</span></span>
+<span id="cb2-6"><a href="#cb2-6" tabindex="-1"></a><span class="fu">abba_rslauncher_submit_logrx_job_local</span>(</span>
+<span id="cb2-7"><a href="#cb2-7" tabindex="-1"></a>  <span class="st">&quot;/home/mike.stackhouse/repos/abba/test_programs/test_program.R&quot;</span>,</span>
+<span id="cb2-8"><a href="#cb2-8" tabindex="-1"></a>  <span class="at">log_path =</span> <span class="st">&quot;/home/mike.stackhouse/test_logs&quot;</span></span>
+<span id="cb2-9"><a href="#cb2-9" tabindex="-1"></a>  )</span>
+<span id="cb2-10"><a href="#cb2-10" tabindex="-1"></a><span class="co"># [1] &quot;TG9jYWw6VG5leWVvWFFseEN5M0JRVFptVjVIUT09&quot;</span></span></code></pre></div>
+<p>Note that this returns a vector with job id and name being path of
+the program. The Job ID is the identifier used downstream to interact
+with Workbench.</p>
+<p><code>log_path</code> is required and specifies the directory where
+the program’s log file will be written. abba does not fall back to a
+default location in the user’s filespace.</p>
+</div>
+<div id="get-job-status" class="section level2">
+<h2>Get Job Status</h2>
+<p>Once the job is running in Workbench, <strong>abba</strong> can poll
+its status. This can be done using the function
+<code>abba_rslauncher_get_job_status_local()</code></p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a><span class="fu">abba_rslauncher_get_job_status_local</span>(<span class="st">&quot;TG9jYWw6bU9YcFMzeEZacVFaa1lLc2pRak1LZz09&quot;</span>)</span>
+<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a><span class="co"># TG9jYWw6bU9YcFMzeEZacVFaa1lLc2pRak1LZz09 </span></span>
+<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a><span class="co">#                             &quot;Finished&quot; </span></span></code></pre></div>
+<p>The job statuses can be “Running”, and “Finished”(clarification
+needed).</p>
+</div>
+<div id="get-the-log-content" class="section level1">
+<h1>Get the Log Content</h1>
+<p>In this context, the “log” refers to the stdout/stderr of the program
+itself. This returns into a list object with the Job ID and the
+individual lines written out by the program. The content will contain
+all of the console output from the program itself.</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a><span class="fu">abba_rslauncher_get_job_log_local</span>(<span class="st">&quot;TG9jYWw6bU9YcFMzeEZacVFaa1lLc2pRak1LZz09&quot;</span>)</span>
+<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a><span class="co"># [[1]]</span></span>
+<span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a><span class="co"># [1] &quot;[1] 4&quot;                   &quot;Warning message:&quot;        &quot;This is a test warning &quot; &quot;La-di-da&quot;                       </span></span></code></pre></div>
+<p>Alternatively, when using
+<code>abba_rslauncher_submit_logrx_job_local()</code>, the log file will
+contain the <a href="https://pharmaverse.github.io/logrx/"><strong>logrx</strong></a>
+log output.</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a><span class="fu">abba_rslauncher_get_job_log_local</span>(<span class="st">&quot;TG9jYWw6VG5leWVvWFFseEN5M0JRVFptVjVIUT09&quot;</span>)</span>
+<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a><span class="co"># [[1]]</span></span>
+<span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a><span class="co">#   [1] &quot;--------------------------------------------------------------------------------&quot;</span></span>
+<span id="cb5-4"><a href="#cb5-4" tabindex="-1"></a><span class="co">#   [2] &quot;-                                logrx Metadata                                -&quot;</span></span>
+<span id="cb5-5"><a href="#cb5-5" tabindex="-1"></a><span class="co">#   [3] &quot;--------------------------------------------------------------------------------&quot;</span></span>
+<span id="cb5-6"><a href="#cb5-6" tabindex="-1"></a><span class="co">#   [4] &quot;This log was generated using logrx 0.3.0&quot;</span></span>
+<span id="cb5-7"><a href="#cb5-7" tabindex="-1"></a><span class="co">#   [5] &quot;logrx package version: 0.3.0&quot;</span></span>
+<span id="cb5-8"><a href="#cb5-8" tabindex="-1"></a><span class="co">#   [6] &quot;logrx build: RSPM (R 4.2.0)&quot;</span></span>
+<span id="cb5-9"><a href="#cb5-9" tabindex="-1"></a><span class="co">#   [7] &quot;logrx link to repository: https://github.com/pharmaverse/logrx&quot;</span></span>
+<span id="cb5-10"><a href="#cb5-10" tabindex="-1"></a><span class="co">#   [8] &quot;--------------------------------------------------------------------------------&quot;</span></span>
+<span id="cb5-11"><a href="#cb5-11" tabindex="-1"></a><span class="co">#   [9] &quot;-                          User and File Information                           -&quot;</span></span>
+<span id="cb5-12"><a href="#cb5-12" tabindex="-1"></a><span class="co">#  [10] &quot;--------------------------------------------------------------------------------&quot;</span></span>
+<span id="cb5-13"><a href="#cb5-13" tabindex="-1"></a><span class="co">#  [11] &quot;User: mike.stackhouse&quot;</span></span>
+<span id="cb5-14"><a href="#cb5-14" tabindex="-1"></a><span class="co">#  [12] &quot;File Name: test_program.R&quot;</span></span>
+<span id="cb5-15"><a href="#cb5-15" tabindex="-1"></a><span class="co">#  [13] &quot;File Path: /home/mike.stackhouse/repos/abba/test_programs&quot;</span></span>
+<span id="cb5-16"><a href="#cb5-16" tabindex="-1"></a><span class="co">#  [14] &quot;File HashSum: 1ba9a7fc3cf91e3cce43d38a5bf1d800900f1c92&quot;</span></span>
+<span id="cb5-17"><a href="#cb5-17" tabindex="-1"></a><span class="co">#  [15] &quot;--------------------------------------------------------------------------------&quot;</span></span>
+<span id="cb5-18"><a href="#cb5-18" tabindex="-1"></a><span class="co">#  [16] &quot;-                             Session Information                              -&quot;</span></span>
+<span id="cb5-19"><a href="#cb5-19" tabindex="-1"></a><span class="co">#  [17] &quot;--------------------------------------------------------------------------------&quot;</span></span>
+<span id="cb5-20"><a href="#cb5-20" tabindex="-1"></a><span class="co">#  [18] &quot;- Session info ---------------------------------------------------------------&quot;</span></span>
+<span id="cb5-21"><a href="#cb5-21" tabindex="-1"></a><span class="co">#  [19] &quot; setting  value&quot;</span></span>
+<span id="cb5-22"><a href="#cb5-22" tabindex="-1"></a><span class="co">#  [20] &quot; version  R version 4.2.1 (2022-06-23)&quot;</span></span>
+<span id="cb5-23"><a href="#cb5-23" tabindex="-1"></a><span class="co">#  [21] &quot; os       Ubuntu 20.04.6 LTS&quot;</span></span>
+<span id="cb5-24"><a href="#cb5-24" tabindex="-1"></a><span class="co">#  [22] &quot; system   x86_64, linux-gnu&quot;</span></span>
+<span id="cb5-25"><a href="#cb5-25" tabindex="-1"></a><span class="co">#  [23] &quot; ui       X11&quot;</span></span>
+<span id="cb5-26"><a href="#cb5-26" tabindex="-1"></a><span class="co">#  [24] &quot; language (EN)&quot;</span></span>
+<span id="cb5-27"><a href="#cb5-27" tabindex="-1"></a><span class="co">#  [25] &quot; collate  C&quot;</span></span>
+<span id="cb5-28"><a href="#cb5-28" tabindex="-1"></a><span class="co">#  [26] &quot; ctype    C&quot;</span></span>
+<span id="cb5-29"><a href="#cb5-29" tabindex="-1"></a><span class="co">#  [27] &quot; tz       Etc/UTC&quot;</span></span>
+<span id="cb5-30"><a href="#cb5-30" tabindex="-1"></a><span class="co">#  [28] &quot; date     2024-03-29&quot;</span></span>
+<span id="cb5-31"><a href="#cb5-31" tabindex="-1"></a><span class="co">#  [29] &quot; pandoc   2.5 @ /usr/bin/pandoc&quot;</span></span>
+<span id="cb5-32"><a href="#cb5-32" tabindex="-1"></a><span class="co">#  [30] &quot;&quot;</span></span>
+<span id="cb5-33"><a href="#cb5-33" tabindex="-1"></a><span class="co">#  [31] &quot;- Packages -------------------------------------------------------------------&quot;</span></span>
+<span id="cb5-34"><a href="#cb5-34" tabindex="-1"></a><span class="co">#  [32] &quot; package     * version date (UTC) lib source&quot;</span></span>
+<span id="cb5-35"><a href="#cb5-35" tabindex="-1"></a><span class="co">#  [33] &quot; cli           3.6.2   2023-12-11 [1] RSPM (R 4.2.0)&quot;</span></span>
+<span id="cb5-36"><a href="#cb5-36" tabindex="-1"></a><span class="co">#  [34] &quot; digest        0.6.34  2024-01-11 [1] RSPM (R 4.2.0)&quot;</span></span>
+<span id="cb5-37"><a href="#cb5-37" tabindex="-1"></a><span class="co">#  [35] &quot; dplyr         1.1.4   2023-11-17 [1] RSPM (R 4.2.0)&quot;</span></span>
+<span id="cb5-38"><a href="#cb5-38" tabindex="-1"></a><span class="co">#  [36] &quot; ellipsis      0.3.2   2021-04-29 [1] RSPM (R 4.2.0)&quot;</span></span>
+<span id="cb5-39"><a href="#cb5-39" tabindex="-1"></a><span class="co">#  [37] &quot; fansi         1.0.6   2023-12-08 [1] RSPM (R 4.2.0)&quot;</span></span>
+<span id="cb5-40"><a href="#cb5-40" tabindex="-1"></a><span class="co">#  [38] &quot; fastmap       1.1.1   2023-02-24 [1] RSPM (R 4.2.0)&quot;</span></span>
+<span id="cb5-41"><a href="#cb5-41" tabindex="-1"></a><span class="co">#  [39] &quot; generics      0.1.3   2022-07-05 [1] RSPM (R 4.2.0)&quot;</span></span>
+<span id="cb5-42"><a href="#cb5-42" tabindex="-1"></a><span class="co">#  [40] &quot; glue          1.7.0   2024-01-09 [1] RSPM (R 4.2.0)&quot;</span></span>
+<span id="cb5-43"><a href="#cb5-43" tabindex="-1"></a><span class="co">#  [41] &quot; htmltools     0.5.7   2023-11-03 [1] RSPM (R 4.2.0)&quot;</span></span>
+<span id="cb5-44"><a href="#cb5-44" tabindex="-1"></a><span class="co">#  [42] &quot; httpuv        1.6.14  2024-01-26 [1] RSPM (R 4.2.0)&quot;</span></span>
+<span id="cb5-45"><a href="#cb5-45" tabindex="-1"></a><span class="co">#  [43] &quot; later         1.3.2   2023-12-06 [1] RSPM (R 4.2.0)&quot;</span></span>
+<span id="cb5-46"><a href="#cb5-46" tabindex="-1"></a><span class="co">#  [44] &quot; lifecycle     1.0.4   2023-11-07 [1] RSPM (R 4.2.0)&quot;</span></span>
+<span id="cb5-47"><a href="#cb5-47" tabindex="-1"></a><span class="co">#  [45] &quot; logrx       * 0.3.0   2023-10-17 [1] RSPM (R 4.2.0)&quot;</span></span>
+<span id="cb5-48"><a href="#cb5-48" tabindex="-1"></a><span class="co">#  [46] &quot; magrittr      2.0.3   2022-03-30 [1] RSPM (R 4.2.0)&quot;</span></span>
+<span id="cb5-49"><a href="#cb5-49" tabindex="-1"></a><span class="co">#  [47] &quot; mime          0.12    2021-09-28 [1] RSPM (R 4.2.0)&quot;</span></span>
+<span id="cb5-50"><a href="#cb5-50" tabindex="-1"></a><span class="co">#  [48] &quot; miniUI        0.1.1.1 2018-05-18 [1] RSPM (R 4.2.0)&quot;</span></span>
+<span id="cb5-51"><a href="#cb5-51" tabindex="-1"></a><span class="co">#  [49] &quot; pillar        1.9.0   2023-03-22 [1] RSPM (R 4.2.0)&quot;</span></span>
+<span id="cb5-52"><a href="#cb5-52" tabindex="-1"></a><span class="co">#  [50] &quot; pkgconfig     2.0.3   2019-09-22 [1] RSPM (R 4.2.0)&quot;</span></span>
+<span id="cb5-53"><a href="#cb5-53" tabindex="-1"></a><span class="co">#  [51] &quot; promises      1.2.1   2023-08-10 [1] RSPM (R 4.2.0)&quot;</span></span>
+<span id="cb5-54"><a href="#cb5-54" tabindex="-1"></a><span class="co">#  [52] &quot; purrr         1.0.2   2023-08-10 [1] RSPM (R 4.2.0)&quot;</span></span>
+<span id="cb5-55"><a href="#cb5-55" tabindex="-1"></a><span class="co">#  [53] &quot; R6            2.5.1   2021-08-19 [1] RSPM (R 4.2.0)&quot;</span></span>
+<span id="cb5-56"><a href="#cb5-56" tabindex="-1"></a><span class="co">#  [54] &quot; Rcpp          1.0.12  2024-01-09 [1] RSPM (R 4.2.0)&quot;</span></span>
+<span id="cb5-57"><a href="#cb5-57" tabindex="-1"></a><span class="co">#  [55] &quot; rlang         1.1.3   2024-01-10 [1] RSPM (R 4.2.0)&quot;</span></span>
+<span id="cb5-58"><a href="#cb5-58" tabindex="-1"></a><span class="co">#  [56] &quot; rstudioapi    0.15.0  2023-07-07 [1] RSPM (R 4.2.0)&quot;</span></span>
+<span id="cb5-59"><a href="#cb5-59" tabindex="-1"></a><span class="co">#  [57] &quot; sessioninfo   1.2.2   2021-12-06 [1] RSPM (R 4.2.0)&quot;</span></span>
+<span id="cb5-60"><a href="#cb5-60" tabindex="-1"></a><span class="co">#  [58] &quot; shiny         1.8.0   2023-11-17 [1] RSPM (R 4.2.0)&quot;</span></span>
+<span id="cb5-61"><a href="#cb5-61" tabindex="-1"></a><span class="co">#  [59] &quot; stringi       1.8.3   2023-12-11 [1] RSPM (R 4.2.0)&quot;</span></span>
+<span id="cb5-62"><a href="#cb5-62" tabindex="-1"></a><span class="co">#  [60] &quot; stringr       1.5.1   2023-11-14 [1] RSPM (R 4.2.0)&quot;</span></span>
+<span id="cb5-63"><a href="#cb5-63" tabindex="-1"></a><span class="co">#  [61] &quot; tibble        3.2.1   2023-03-20 [1] RSPM (R 4.2.0)&quot;</span></span>
+<span id="cb5-64"><a href="#cb5-64" tabindex="-1"></a><span class="co">#  [62] &quot; tidyr         1.3.1   2024-01-24 [1] RSPM (R 4.2.0)&quot;</span></span>
+<span id="cb5-65"><a href="#cb5-65" tabindex="-1"></a><span class="co">#  [63] &quot; tidyselect    1.2.0   2022-10-10 [1] RSPM (R 4.2.0)&quot;</span></span>
+<span id="cb5-66"><a href="#cb5-66" tabindex="-1"></a><span class="co">#  [64] &quot; utf8          1.2.4   2023-10-22 [1] RSPM (R 4.2.0)&quot;</span></span>
+<span id="cb5-67"><a href="#cb5-67" tabindex="-1"></a><span class="co">#  [65] &quot; vctrs         0.6.5   2023-12-01 [1] RSPM (R 4.2.0)&quot;</span></span>
+<span id="cb5-68"><a href="#cb5-68" tabindex="-1"></a><span class="co">#  [66] &quot; waiter        0.2.5   2022-01-03 [1] RSPM (R 4.2.0)&quot;</span></span>
+<span id="cb5-69"><a href="#cb5-69" tabindex="-1"></a><span class="co">#  [67] &quot; xtable        1.8-4   2019-04-21 [1] RSPM (R 4.2.0)&quot;</span></span>
+<span id="cb5-70"><a href="#cb5-70" tabindex="-1"></a><span class="co">#  [68] &quot;&quot;</span></span>
+<span id="cb5-71"><a href="#cb5-71" tabindex="-1"></a><span class="co">#  [69] &quot; [1] /home/mike.stackhouse/R/x86_64-pc-linux-gnu-library/4.2&quot;</span></span>
+<span id="cb5-72"><a href="#cb5-72" tabindex="-1"></a><span class="co">#  [70] &quot; [2] /opt/R/4.2.1/lib/R/library&quot;</span></span>
+<span id="cb5-73"><a href="#cb5-73" tabindex="-1"></a><span class="co">#  [71] &quot;&quot;</span></span>
+<span id="cb5-74"><a href="#cb5-74" tabindex="-1"></a><span class="co">#  [72] &quot;- External software ----------------------------------------------------------&quot;</span></span>
+<span id="cb5-75"><a href="#cb5-75" tabindex="-1"></a><span class="co">#  [73] &quot; setting        value&quot;</span></span>
+<span id="cb5-76"><a href="#cb5-76" tabindex="-1"></a><span class="co">#  [74] &quot; cairo          1.16.0&quot;</span></span>
+<span id="cb5-77"><a href="#cb5-77" tabindex="-1"></a><span class="co">#  [75] &quot; cairoFT&quot;</span></span>
+<span id="cb5-78"><a href="#cb5-78" tabindex="-1"></a><span class="co">#  [76] &quot; pango          1.44.7&quot;</span></span>
+<span id="cb5-79"><a href="#cb5-79" tabindex="-1"></a><span class="co">#  [77] &quot; png            1.6.37&quot;</span></span>
+<span id="cb5-80"><a href="#cb5-80" tabindex="-1"></a><span class="co">#  [78] &quot; jpeg           8.0&quot;</span></span>
+<span id="cb5-81"><a href="#cb5-81" tabindex="-1"></a><span class="co">#  [79] &quot; tiff           LIBTIFF, Version 4.1.0&quot;</span></span>
+<span id="cb5-82"><a href="#cb5-82" tabindex="-1"></a><span class="co">#  [80] &quot; tcl            8.6.10&quot;</span></span>
+<span id="cb5-83"><a href="#cb5-83" tabindex="-1"></a><span class="co">#  [81] &quot; curl           7.68.0&quot;</span></span>
+<span id="cb5-84"><a href="#cb5-84" tabindex="-1"></a><span class="co">#  [82] &quot; zlib           1.2.11&quot;</span></span>
+<span id="cb5-85"><a href="#cb5-85" tabindex="-1"></a><span class="co">#  [83] &quot; bzlib          1.0.8, 13-Jul-2019&quot;</span></span>
+<span id="cb5-86"><a href="#cb5-86" tabindex="-1"></a><span class="co">#  [84] &quot; xz             5.2.4&quot;</span></span>
+<span id="cb5-87"><a href="#cb5-87" tabindex="-1"></a><span class="co">#  [85] &quot; PCRE           10.34 2019-11-21&quot;</span></span>
+<span id="cb5-88"><a href="#cb5-88" tabindex="-1"></a><span class="co">#  [86] &quot; ICU            66.1&quot;</span></span>
+<span id="cb5-89"><a href="#cb5-89" tabindex="-1"></a><span class="co">#  [87] &quot; TRE            TRE 0.8.0 R_fixes (BSD)&quot;</span></span>
+<span id="cb5-90"><a href="#cb5-90" tabindex="-1"></a><span class="co">#  [88] &quot; iconv          glibc 2.31&quot;</span></span>
+<span id="cb5-91"><a href="#cb5-91" tabindex="-1"></a><span class="co">#  [89] &quot; readline       8.0&quot;</span></span>
+<span id="cb5-92"><a href="#cb5-92" tabindex="-1"></a><span class="co">#  [90] &quot; BLAS           /usr/lib/x86_64-linux-gnu/blas/libblas.so.3.9.0&quot;</span></span>
+<span id="cb5-93"><a href="#cb5-93" tabindex="-1"></a><span class="co">#  [91] &quot; lapack         /usr/lib/x86_64-linux-gnu/lapack/liblapack.so.3.9.0&quot;</span></span>
+<span id="cb5-94"><a href="#cb5-94" tabindex="-1"></a><span class="co">#  [92] &quot; lapack_version 3.9.0&quot;</span></span>
+<span id="cb5-95"><a href="#cb5-95" tabindex="-1"></a><span class="co">#  [93] &quot;&quot;</span></span>
+<span id="cb5-96"><a href="#cb5-96" tabindex="-1"></a><span class="co">#  [94] &quot;- Python configuration -------------------------------------------------------&quot;</span></span>
+<span id="cb5-97"><a href="#cb5-97" tabindex="-1"></a><span class="co">#  [95] &quot; Python is not available&quot;</span></span>
+<span id="cb5-98"><a href="#cb5-98" tabindex="-1"></a><span class="co">#  [96] &quot;&quot;</span></span>
+<span id="cb5-99"><a href="#cb5-99" tabindex="-1"></a><span class="co">#  [97] &quot;------------------------------------------------------------------------------&quot;</span></span>
+<span id="cb5-100"><a href="#cb5-100" tabindex="-1"></a><span class="co">#  [98] &quot;--------------------------------------------------------------------------------&quot;</span></span>
+<span id="cb5-101"><a href="#cb5-101" tabindex="-1"></a><span class="co">#  [99] &quot;-                               Masked Functions                               -&quot;</span></span>
+<span id="cb5-102"><a href="#cb5-102" tabindex="-1"></a><span class="co"># [100] &quot;--------------------------------------------------------------------------------&quot;</span></span>
+<span id="cb5-103"><a href="#cb5-103" tabindex="-1"></a><span class="co"># [101] &quot;function `args` from {package:base} by .GlobalEnv&quot;</span></span>
+<span id="cb5-104"><a href="#cb5-104" tabindex="-1"></a><span class="co"># [102] &quot;function `plot` from {package:base} by package:graphics&quot;</span></span>
+<span id="cb5-105"><a href="#cb5-105" tabindex="-1"></a><span class="co"># [103] &quot;function `body&lt;-` from {package:base} by package:methods&quot;</span></span>
+<span id="cb5-106"><a href="#cb5-106" tabindex="-1"></a><span class="co"># [104] &quot;function `kronecker` from {package:base} by package:methods&quot;</span></span>
+<span id="cb5-107"><a href="#cb5-107" tabindex="-1"></a><span class="co"># [105] &quot;--------------------------------------------------------------------------------&quot;</span></span>
+<span id="cb5-108"><a href="#cb5-108" tabindex="-1"></a><span class="co"># [106] &quot;-                          Used Package and Functions                          -&quot;</span></span>
+<span id="cb5-109"><a href="#cb5-109" tabindex="-1"></a><span class="co"># [107] &quot;--------------------------------------------------------------------------------&quot;</span></span>
+<span id="cb5-110"><a href="#cb5-110" tabindex="-1"></a><span class="co"># [108] &quot;{package:base} print&quot;</span></span>
+<span id="cb5-111"><a href="#cb5-111" tabindex="-1"></a><span class="co"># [109] &quot;{package:base} warning&quot;</span></span>
+<span id="cb5-112"><a href="#cb5-112" tabindex="-1"></a><span class="co"># [110] &quot;{package:base} message&quot;</span></span>
+<span id="cb5-113"><a href="#cb5-113" tabindex="-1"></a><span class="co"># [111] &quot;--------------------------------------------------------------------------------&quot;</span></span>
+<span id="cb5-114"><a href="#cb5-114" tabindex="-1"></a><span class="co"># [112] &quot;-                         Program Run Time Information                         -&quot;</span></span>
+<span id="cb5-115"><a href="#cb5-115" tabindex="-1"></a><span class="co"># [113] &quot;--------------------------------------------------------------------------------&quot;</span></span>
+<span id="cb5-116"><a href="#cb5-116" tabindex="-1"></a><span class="co"># [114] &quot;Start time: 2024-03-29 18:34:59 UTC&quot;</span></span>
+<span id="cb5-117"><a href="#cb5-117" tabindex="-1"></a><span class="co"># [115] &quot;End time: 2024-03-29 18:34:59 UTC&quot;</span></span>
+<span id="cb5-118"><a href="#cb5-118" tabindex="-1"></a><span class="co"># [116] &quot;Run time: 0 seconds&quot;</span></span>
+<span id="cb5-119"><a href="#cb5-119" tabindex="-1"></a><span class="co"># [117] &quot;--------------------------------------------------------------------------------&quot;</span></span>
+<span id="cb5-120"><a href="#cb5-120" tabindex="-1"></a><span class="co"># [118] &quot;-                             Errors and Warnings                              -&quot;</span></span>
+<span id="cb5-121"><a href="#cb5-121" tabindex="-1"></a><span class="co"># [119] &quot;--------------------------------------------------------------------------------&quot;</span></span>
+<span id="cb5-122"><a href="#cb5-122" tabindex="-1"></a><span class="co"># [120] &quot;Errors:&quot;</span></span>
+<span id="cb5-123"><a href="#cb5-123" tabindex="-1"></a><span class="co"># [121] &quot;\t&quot;</span></span>
+<span id="cb5-124"><a href="#cb5-124" tabindex="-1"></a><span class="co"># [122] &quot;&quot;</span></span>
+<span id="cb5-125"><a href="#cb5-125" tabindex="-1"></a><span class="co"># [123] &quot;Warnings:&quot;</span></span>
+<span id="cb5-126"><a href="#cb5-126" tabindex="-1"></a><span class="co"># [124] &quot;\tThis is a test warning&quot;</span></span>
+<span id="cb5-127"><a href="#cb5-127" tabindex="-1"></a><span class="co"># [125] &quot;--------------------------------------------------------------------------------&quot;</span></span>
+<span id="cb5-128"><a href="#cb5-128" tabindex="-1"></a><span class="co"># [126] &quot;-                         Messages, Output, and Result                         -&quot;</span></span>
+<span id="cb5-129"><a href="#cb5-129" tabindex="-1"></a><span class="co"># [127] &quot;--------------------------------------------------------------------------------&quot;</span></span>
+<span id="cb5-130"><a href="#cb5-130" tabindex="-1"></a><span class="co"># [128] &quot;Messages:&quot;</span></span>
+<span id="cb5-131"><a href="#cb5-131" tabindex="-1"></a><span class="co"># [129] &quot;\tLa-di-da&quot;</span></span>
+<span id="cb5-132"><a href="#cb5-132" tabindex="-1"></a><span class="co"># [130] &quot;Output:&quot;</span></span>
+<span id="cb5-133"><a href="#cb5-133" tabindex="-1"></a><span class="co"># [131] &quot;\t[1] 4&quot;</span></span>
+<span id="cb5-134"><a href="#cb5-134" tabindex="-1"></a><span class="co"># [132] &quot;&quot;</span></span>
+<span id="cb5-135"><a href="#cb5-135" tabindex="-1"></a><span class="co"># [133] &quot;Result:&quot;</span></span>
+<span id="cb5-136"><a href="#cb5-136" tabindex="-1"></a><span class="co"># [134] &quot;\tNULL&quot;</span></span>
+<span id="cb5-137"><a href="#cb5-137" tabindex="-1"></a><span class="co"># [135] &quot;--------------------------------------------------------------------------------&quot;</span></span>
+<span id="cb5-138"><a href="#cb5-138" tabindex="-1"></a><span class="co"># [136] &quot;-                               Log Output File                                -&quot;</span></span>
+<span id="cb5-139"><a href="#cb5-139" tabindex="-1"></a><span class="co"># [137] &quot;--------------------------------------------------------------------------------&quot;</span></span>
+<span id="cb5-140"><a href="#cb5-140" tabindex="-1"></a><span class="co"># [138] &quot;Log name: test_program.log&quot;</span></span>
+<span id="cb5-141"><a href="#cb5-141" tabindex="-1"></a><span class="co"># [139] &quot;Log path: /home/mike.stackhouse/repos/abba/test_programs&quot;</span></span></code></pre></div>
+</div>
+
+
+
+<!-- code folding -->
+
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>
